@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disaster Preparedness — All-India Safety &amp; Alert Platform</title>
+
+    <script>
+      window.tailwind = { config: { darkMode: 'class' } };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@18.3.1",
+          "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+          "lucide-react": "https://esm.sh/lucide-react@0.468.0?deps=react@18.3.1"
+        }
+      }
+    </script>
+
+    <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+  </head>
+
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root">
+      <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:system-ui,sans-serif;color:#475569;">
+        <div style="font-weight:700;font-size:16px;color:#0f172a;">Disaster Preparedness Platform</div>
+        <div style="font-size:13px;">Loading All-India Safety Guides &amp; Alert Dashboard...</div>
+      </div>
+    </div>
+
+    <script type="module">
+      import React from 'react';
+      import { createRoot } from 'react-dom/client';
+
+      async function launchPreparednessApp() {
+        const candidateFiles = ['./disaster_preparedness.tsx', './DisasterPreparednessApp.jsx'];
+        let sourceCode = null;
+        let loadedFileName = 'disaster_preparedness.tsx';
+
+        for (const filePath of candidateFiles) {
+          try {
+            const response = await fetch(filePath);
+            if (response.ok) {
+              sourceCode = await response.text();
+              loadedFileName = filePath.replace('./', '');
+              break;
+            }
+          } catch (e) {}
+        }
+
+        if (!sourceCode) {
+          throw new Error('Could not find "disaster_preparedness.tsx" in the same folder as index.html.');
+        }
+
+        sourceCode = sourceCode
+          .replace(/^```[a-zA-Z]*\r?\n/, '')
+          .replace(/\r?\n```\s*$/, '');
+
+        const compiled = window.Babel.transform(sourceCode, {
+          presets: ['react', 'typescript'],
+          filename: loadedFileName
+        });
+
+        const moduleBlob = new Blob([compiled.code], { type: 'application/javascript' });
+        const moduleUrl = URL.createObjectURL(moduleBlob);
+
+        try {
+          const appModule = await import(moduleUrl);
+          const AppComponent = appModule.default;
+          createRoot(document.getElementById('root')).render(React.createElement(AppComponent));
+        } finally {
+          URL.revokeObjectURL(moduleUrl);
+        }
+      }
+
+      launchPreparednessApp().catch((error) => {
+        document.getElementById('root').innerHTML =
+          '<div style="max-width:600px;margin:48px auto;padding:24px;border-radius:16px;border:1px solid #fecaca;background:#fef2f2;color:#991b1b;font-family:system-ui,sans-serif;">' +
+          '<h2 style="margin:0 0 8px 0;font-size:16px;font-weight:700;">Unable to Start App</h2>' +
+          '<pre style="margin:0;white-space:pre-wrap;font-size:12px;">' + error.message + '</pre></div>';
+      });
+    </script>
+  </body>
+</html>
